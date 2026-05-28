@@ -3,11 +3,18 @@ import { useState } from 'react'
 function ProductSearch({ searchProducts }) {
 
   const [search, setSearch] = useState('')
+  const [error, setError] = useState('')
 
   const handleSubmit = (e) => {
 
     e.preventDefault()
 
+    if (search === '') {
+    setError('Veuillez saisir une recherche')
+    return
+    }
+
+    setError('')
     searchProducts(search)
 
   }
@@ -21,7 +28,11 @@ function ProductSearch({ searchProducts }) {
         <h5 className="card-title">
           Recherche un produit
         </h5>
-
+            {error && (
+        <div className="alert alert-danger">
+            {error}
+        </div>
+        )}
         <form onSubmit={handleSubmit}>
 
           <div className="mb-3">
