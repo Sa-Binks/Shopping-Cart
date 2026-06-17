@@ -1,39 +1,38 @@
 function ProductList({ products, addToCart }) {
 
   return (
+    <div className="row">
 
-    <ul className="list-group">
+      {products.map((product) => (
 
-      {products.map(product => (
-
-        <li
+        <div
           key={product.id}
-          className="list-group-item d-flex justify-content-between align-items-center"
+          className="col-md-4 mb-3"
         >
 
-          <div>
-            <strong>{product.title}</strong>
-            <br />
-            {product.description}
-            <br />
-            <strong>{product.price} €</strong>
+          <div className="card h-100">
+            <div className="card-body">
+
+              <h5>{product.title}</h5>
+
+              <p>{product.price} €</p>
+
+              <button
+                className="btn btn-success"
+                onClick={() => addToCart(product)}
+              >
+                Ajouter au panier
+              </button>
+
+            </div>
           </div>
 
-          <button
-            className="btn btn-primary"
-            onClick={() => addToCart(product)}
-          >
-            Ajouter au panier
-          </button>
-
-        </li>
+        </div>
 
       ))}
 
-    </ul>
-
+    </div>
   )
-
 }
 
 export default ProductList

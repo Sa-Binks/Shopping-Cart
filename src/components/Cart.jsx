@@ -1,41 +1,32 @@
-function Cart({ cart, removeFromCart }) {
-
-  const total = cart.reduce((sum, product) => {
-    return sum + product.price
-  }, 0)
+function Cart({
+  cart,
+  removeFromCart,
+  total
+}) {
 
   return (
-
     <div className="mt-4">
 
-      <h3>Mon panier</h3>
+      <h3>Panier</h3>
 
-      {cart.length === 0 && (
-        <div className="alert alert-info">
-          Le panier est vide
-        </div>
-      )}
+      <ul className="list-group mb-3">
 
-      <ul className="list-group">
-
-        {cart.map(product => (
+        {cart.map((item, index) => (
 
           <li
-            key={product.id}
-            className="list-group-item d-flex justify-content-between align-items-center"
+            key={index}
+            className="list-group-item d-flex justify-content-between"
           >
 
-            <div>
-              <strong>{product.title}</strong>
-              <br />
-              {product.price} €
-            </div>
+            <span>
+              {item.title} - {item.price} €
+            </span>
 
             <button
               className="btn btn-danger btn-sm"
-              onClick={() => removeFromCart(product.id)}
+              onClick={() => removeFromCart(index)}
             >
-              Supprimer
+              Retirer
             </button>
 
           </li>
@@ -44,14 +35,10 @@ function Cart({ cart, removeFromCart }) {
 
       </ul>
 
-      <h4 className="text-end mt-3">
-        Total : {total.toFixed(2)} €
-      </h4>
+      <h5>Total : {total} €</h5>
 
     </div>
-
   )
-
 }
 
 export default Cart

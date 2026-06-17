@@ -2,51 +2,50 @@ import { useEffect, useState } from 'react'
 
 import ProductSearch from './components/ProductSearch'
 import ProductList from './components/ProductList'
+import Cart from './components/Cart'
 
 function App() {
 
   const [products, setProducts] = useState([])
   const [cart, setCart] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [errorApi, setErrorApi] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-useEffect(() => {
-  fetch('https://dummyjson.com/products')
-    .then(response => response.json())
-    .then(data => {
-      setProducts(data.products)
-      setLoading(false)
-    })
-    .catch(() => {
-      setErrorApi('Erreur lors du chargement des produits')
-      setLoading(false)
-    })
-}, [])
+  useEffect(() => {
+    searchProducts('phone')
+  }, [])
 
-  const addToCart = (newProduct) => {  
+  function searchProducts(keyword) {
 
-    setCart([...cart,newProduct]) 
+    setLoading(true)
+    setError('')
 
+    fetch(`https://dummyjson.com/products/search?q=${keyword}`)
+      .then(response => response.json())
+      .then(data => {
+        setProducts(data.products)
+        setLoading(false)
+      })
+      .catch(() => {
+        setError('Erreur lors du chargement')
+        setLoading(false)
+      })
   }
-  const searchProducts = (keyword) => {
 
-  fetch(`https://dummyjson.com/products/search?q=${keyword}`)
+  function addToCart(product) {
+    setCart([...cart, product])
+  }
 
-    .then(response => response.json())
+  function removeFromCart(index) {
+    setCart(cart.filter((item, i) => i !== index))
+  }
 
-    .then(data => setProducts(data.products))
+  const total = cart.reduce(
+    (sum, item) => sum + item.price,
+    0
+  )
 
-}
-
-      const removeFromCart = (id) => {
-
-        setCart(
-          cart.filter(product => product.id !== id)
-        )
-
-      }
   return (
-
     <div className="container mt-5">
 
       <h1 className="text-center mb-4">
@@ -56,27 +55,34 @@ useEffect(() => {
       <ProductSearch searchProducts={searchProducts} />
 
       {loading && (
-      <div className="text-center">
-        <div className="spinner-border" role="status"></div>
-      </div>
-    )}
+        <div className="spinner-border"></div>
+      )}
 
-    {errorApi && (
-      <div className="alert alert-warning">
-        {errorApi}
-      </div>
-    )}
+      {error && (
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      )}
 
-    {!loading && !errorApi && (
-      <ProductList products={products} addToCart={addToCart} />
-    )}
+      {!loading && products.length === 0 && (
+        <div className="alert alert-warning">
+          Aucun produit trouvé
+        </div>
+      )}
 
-      <Cart cart={cart} removeFromCart={removeFromCart} />
+      <ProductList
+        products={products}
+        addToCart={addToCart}
+      />
+
+      <Cart
+        cart={cart}
+        removeFromCart={removeFromCart}
+        total={total}
+      />
 
     </div>
-
   )
-
 }
 
 export default App
